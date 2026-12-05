@@ -9,6 +9,7 @@ from fastapi import FastAPI, HTTPException, Response
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from nvda.agent.loop import ReplayAgent
+from nvda.alerting.slack import post_message as slack_post
 from nvda.api import metrics as m
 from nvda.config import get_settings
 from nvda.model.bootstrap import launch_bootstrap
@@ -66,6 +67,28 @@ def latest_prediction():
             raise HTTPException(status_code=404, detail="No prediction yet")
         return snap.last_prediction
     raise HTTPException(status_code=404, detail="No prediction yet (offline mode)")
+
+
+@app.post("/admin/alert-test")
+def admin_alert_test():
+    """Fire a test alert to the configured Slack webhook.
+
+    Lets evaluators verify Slack delivery against any deployment
+    (Render-hosted or local) regardless of whether Alertmanager is wired
+    up at that site. The local Compose stack still uses the real
+    Prometheus -> Alertmanager -> Slack path; this is additive.
+    """
+    settings = get_settings()
+    text = (f"[CRITICAL] NvdaDriftDetected - test alert from "
+            f"roll_no={settings.roll_no}; data_mode={settings.data_mode}. "
+            f"Confirms the Slack delivery path is live.")
+    status, body = slack_post(settings.slack_webhook_url, text)
+    if status == 0:
+        raise HTTPException(status_code=400, detail="SLACK_WEBHOOK_URL not set")
+    if status < 200 or status >= 300:
+        raise HTTPException(status_code=502,
+                            detail={"slack_status": status, "slack_body": body})
+    return {"sent": True, "slack_status": status}
 
 
 @app.get("/metrics")
