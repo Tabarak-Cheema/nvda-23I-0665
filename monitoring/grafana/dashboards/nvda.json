@@ -1,0 +1,59 @@
+{
+  "annotations": {"list": []},
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "id": null,
+  "schemaVersion": 39,
+  "tags": ["nvda", "mlops"],
+  "time": {"from": "now-6h", "to": "now"},
+  "timepicker": {},
+  "timezone": "",
+  "title": "NVDA Market Intelligence",
+  "uid": "nvda-main",
+  "version": 1,
+  "panels": [
+    {
+      "id": 1, "type": "stat", "title": "Drift detected",
+      "gridPos": {"h": 4, "w": 6, "x": 0, "y": 0},
+      "targets": [{"expr": "nvda_drift_detected", "refId": "A"}],
+      "fieldConfig": {"defaults": {"mappings": [
+        {"type": "value", "options": {"0": {"text": "OK", "color": "green"}, "1": {"text": "DRIFT", "color": "red"}}}
+      ]}}
+    },
+    {
+      "id": 2, "type": "stat", "title": "Total predictions (PREDICTED)",
+      "gridPos": {"h": 4, "w": 6, "x": 6, "y": 0},
+      "targets": [{"expr": "sum(nvda_predictions_total{status=\"PREDICTED\"})", "refId": "A"}]
+    },
+    {
+      "id": 3, "type": "stat", "title": "Total abstentions",
+      "gridPos": {"h": 4, "w": 6, "x": 12, "y": 0},
+      "targets": [{"expr": "sum(nvda_predictions_total{status=\"ABSTAINED\"})", "refId": "A"}]
+    },
+    {
+      "id": 4, "type": "stat", "title": "Submission failures (1h)",
+      "gridPos": {"h": 4, "w": 6, "x": 18, "y": 0},
+      "targets": [{"expr": "increase(nvda_submission_failures_total[1h])", "refId": "A"}]
+    },
+    {
+      "id": 5, "type": "timeseries", "title": "Prediction latency (p95)",
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "targets": [{"expr": "histogram_quantile(0.95, sum(rate(nvda_prediction_latency_seconds_bucket[5m])) by (le))", "refId": "A"}]
+    },
+    {
+      "id": 6, "type": "timeseries", "title": "Data validation failures",
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "targets": [{"expr": "increase(nvda_data_validation_failures_total[5m])", "refId": "A"}]
+    },
+    {
+      "id": 7, "type": "timeseries", "title": "Retrain outcomes",
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 12},
+      "targets": [
+        {"expr": "increase(nvda_model_retrains_total{outcome=\"promoted\"}[1h])", "refId": "A", "legendFormat": "promoted"},
+        {"expr": "increase(nvda_model_retrains_total{outcome=\"rejected\"}[1h])", "refId": "B", "legendFormat": "rejected"},
+        {"expr": "increase(nvda_model_retrains_total{outcome=\"failed\"}[1h])",   "refId": "C", "legendFormat": "failed"}
+      ]
+    }
+  ]
+}
