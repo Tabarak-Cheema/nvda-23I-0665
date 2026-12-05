@@ -13,6 +13,7 @@ mlartifacts
 evidence/*
 !evidence/.gitkeep
 data/*.csv
+!data/nvda.csv
 *.md
 !README.md
 .env

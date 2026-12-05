@@ -19,8 +19,10 @@ COPY pyproject.toml params.yaml ./
 COPY src ./src
 RUN pip install --no-deps -e .
 
-# Runtime directories populated by volumes
+# Runtime directories; the bootstrap NVDA CSV is baked in for
+# deployments without a host volume mount (e.g. Render free tier).
 RUN mkdir -p /data /evidence /mlruns /models
+COPY data/nvda.csv /data/nvda.csv
 
 EXPOSE 8000
 
