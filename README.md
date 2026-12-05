@@ -1,5 +1,7 @@
 # NVDA Direction Prediction Service
 
+> **Live deployment:** https://nvda-i230665.onrender.com (free tier; the service sleeps after 15 min of idle and takes 30-60s to wake on the first request).
+
 A containerized machine-learning service that estimates, at the close of each
 NVDA trading session, the probability that the following session will close
 higher. The system is packaged as a subscription-style research API for equity
