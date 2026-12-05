@@ -15,7 +15,7 @@ RUN apt-get update \
 COPY requirements.txt .
 RUN pip install --default-timeout=300 --retries 5 -r requirements.txt
 
-COPY pyproject.toml ./
+COPY pyproject.toml params.yaml ./
 COPY src ./src
 RUN pip install --no-deps -e .
 

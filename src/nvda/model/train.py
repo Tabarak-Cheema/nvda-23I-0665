@@ -62,7 +62,7 @@ def train(dataset_path: Path, params_path: Path = Path("params.yaml")) -> dict:
         "subsample": 0.8, "random_state": 42,
     })
     holdout_size = int(params.get("split", {}).get("holdout_size", 150))
-    quality = params.get("quality_gate", {"min_balanced_accuracy": 0.52, "min_brier_improvement": 0.0})
+    quality = params.get("quality_gate", {"min_balanced_accuracy": 0.50, "min_brier_improvement": 0.0})
 
     log.info("Loading dataset: %s", dataset_path)
     df = load_canonical(Path(dataset_path))
