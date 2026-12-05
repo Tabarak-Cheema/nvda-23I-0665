@@ -1,0 +1,22 @@
+# DVC pipeline for the NVDA direction model.
+#
+# Data layout:
+#   data/all_stocks_5yr.csv  -> DVC-tracked (large raw file; see .dvc sidecar)
+#   data/nvda.csv            -> Git-tracked bootstrap file; regenerable via `make ingest`
+#
+# The train stage is the reproducible ML step; evaluators run `dvc repro`.
+stages:
+  train:
+    cmd: python -m nvda.model.train --dataset data/nvda.csv --params params.yaml
+    deps:
+      - data/nvda.csv
+      - src/nvda
+      - params.yaml
+    params:
+      - params.yaml:
+          - model
+          - split
+          - features
+    outs:
+      - evidence/model_manifest.json:
+          cache: false
