@@ -1,0 +1,34 @@
+data:
+  source_csv: data/all_stocks_5yr.csv
+  nvda_csv: data/nvda.csv
+  symbol: NVDA
+features:
+  return_lags:
+  - 1
+  - 2
+  - 3
+  - 5
+  - 10
+  rolling_windows:
+  - 5
+  - 10
+  - 20
+  rsi_window: 14
+split:
+  holdout_size: 150
+model:
+  family: gradient_boosting
+  gradient_boosting:
+    n_estimators: 200
+    max_depth: 3
+    learning_rate: 0.05
+    subsample: 0.8
+    random_state: 42
+drift:
+  method: psi
+  psi_threshold: 0.2
+  min_samples: 60
+  min_data_quality_rate: 0.8
+quality_gate:
+  min_balanced_accuracy: 0.51
+  min_brier_improvement: 0.0
