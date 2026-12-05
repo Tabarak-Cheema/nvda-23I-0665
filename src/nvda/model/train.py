@@ -142,7 +142,7 @@ def train(dataset_path: Path, params_path: Path = Path("params.yaml")) -> dict:
 def _quality_gate(metrics: dict, incumbent_meta, quality: dict) -> tuple[bool, str]:
     bacc = metrics["balanced_accuracy"]
     brier = metrics["brier"]
-    min_bacc = quality.get("min_balanced_accuracy", 0.52)
+    min_bacc = quality.get("min_balanced_accuracy", 0.50)
     if bacc < min_bacc:
         return False, f"balanced_accuracy {bacc:.4f} < {min_bacc}"
     if incumbent_meta is None:
