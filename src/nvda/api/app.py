@@ -6,6 +6,7 @@ from contextlib import asynccontextmanager
 
 import uvicorn
 from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import HTMLResponse
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 
 from nvda.agent.loop import ReplayAgent
@@ -44,6 +45,80 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="NVDA Market Intelligence", version="1.0.0", lifespan=lifespan)
+
+
+
+_LANDING_HTML = """<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>NVDA Direction Prediction Service</title>
+  <style>
+    body {{ font-family: -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+            max-width: 780px; margin: 3rem auto; padding: 0 1rem; color: #1a1a1a; }}
+    h1 {{ margin-bottom: 0.25rem; }}
+    .sub {{ color: #555; margin-bottom: 1.5rem; }}
+    table {{ border-collapse: collapse; width: 100%; margin-top: 1rem; }}
+    th, td {{ text-align: left; padding: 0.55rem 0.75rem;
+              border-bottom: 1px solid #e2e2e2; }}
+    th {{ background: #fafafa; font-weight: 600; }}
+    code {{ font-family: Menlo, Consolas, monospace; background: #f4f4f4;
+            padding: 0.1rem 0.35rem; border-radius: 3px; font-size: 0.92em; }}
+    a {{ color: #0969da; text-decoration: none; }}
+    a:hover {{ text-decoration: underline; }}
+    .pill {{ display: inline-block; padding: 0.1rem 0.5rem; border-radius: 10px;
+             font-size: 0.75rem; font-weight: 600; margin-left: 0.5rem; }}
+    .get {{ background: #dafbe1; color: #116329; }}
+    .post {{ background: #fff8c5; color: #7d4e00; }}
+    footer {{ margin-top: 2rem; color: #888; font-size: 0.85rem; }}
+  </style>
+</head>
+<body>
+  <h1>NVDA Direction Prediction Service</h1>
+  <p class="sub">Roll number <code>{roll_no}</code> &middot; mode <code>{mode}</code>
+     &middot; <a href="https://github.com/Tabarak-Cheema/nvda-23I-0665">source</a></p>
+
+  <p>Subscription-style research API that estimates, at the close of each NVDA
+  trading session, the probability that the next session closes higher. The
+  service self-trains on first boot, promotes models through a quality gate,
+  detects drift, and (in replay mode) submits predictions to a central API.</p>
+
+  <table>
+    <tr><th>Endpoint</th><th>Purpose</th></tr>
+    <tr><td><a href="/health">/health</a> <span class="pill get">GET</span></td>
+        <td>Liveness. Returns <code>status</code> + <code>roll_no</code>.</td></tr>
+    <tr><td><a href="/ready">/ready</a> <span class="pill get">GET</span></td>
+        <td>Readiness. 503 until a model is promoted; then
+            <code>{{ready, model_version}}</code>.</td></tr>
+    <tr><td><a href="/prediction/latest">/prediction/latest</a>
+            <span class="pill get">GET</span></td>
+        <td>Last submitted prediction envelope (404 before the first event).</td></tr>
+    <tr><td><a href="/agent/status">/agent/status</a>
+            <span class="pill get">GET</span></td>
+        <td>Agent state, last event, drift flag, last receipt id.</td></tr>
+    <tr><td><a href="/metrics">/metrics</a>
+            <span class="pill get">GET</span></td>
+        <td>Prometheus exposition. Includes <code>nvda_predictions_total</code>,
+            <code>nvda_drift_detected</code>, <code>nvda_data_quality_rate</code>,
+            <code>nvda_model_retrains_total</code> and more.</td></tr>
+    <tr><td><code>/admin/alert-test</code>
+            <span class="pill post">POST</span></td>
+        <td>Fire a test alert to the configured Slack webhook. Verifies the
+            alerting path from any deployment.</td></tr>
+  </table>
+
+  <footer>
+    FastAPI + GradientBoosting (scikit-learn) + MLflow + Prometheus + Alertmanager.
+    See README on GitHub for the full architecture.
+  </footer>
+</body>
+</html>"""
+
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def index():
+    settings = get_settings()
+    return _LANDING_HTML.format(roll_no=settings.roll_no, mode=settings.data_mode)
 
 
 @app.get("/health")
