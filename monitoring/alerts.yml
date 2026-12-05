@@ -1,0 +1,36 @@
+groups:
+  - name: nvda.data-quality
+    interval: 30s
+    rules:
+      - alert: NvdaDataValidationFailuresRising
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        for: 1m
+        labels:
+          severity: warning
+          service: nvda
+        annotations:
+          summary: "Data validation failures detected"
+          description: "{{ $value }} new validation failure(s) in the last 5 minutes."
+
+  - name: nvda.drift
+    interval: 30s
+    rules:
+      - alert: NvdaDriftDetected
+        expr: nvda_drift_detected == 1
+        for: 1m
+        labels:
+          severity: critical
+          service: nvda
+        annotations:
+          summary: "Model/data drift detected"
+          description: "PSI exceeded threshold; automatic retraining will be triggered."
+
+      - alert: NvdaSubmissionFailuresRising
+        expr: increase(nvda_submission_failures_total[5m]) > 2
+        for: 2m
+        labels:
+          severity: warning
+          service: nvda
+        annotations:
+          summary: "Submission failures above threshold"
+          description: "More than 2 submission failures in the last 5 minutes."

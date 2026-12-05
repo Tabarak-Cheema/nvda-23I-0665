@@ -1,0 +1,2 @@
+# Private webhook URL - populate locally; never commit
+.slack_webhook
