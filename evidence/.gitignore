@@ -1,0 +1,7 @@
+# DVC manages model_manifest.json as a cache:false output of the train stage.
+# Other evidence files (delivery receipts, sample traces) are checked in.
+*
+!.gitignore
+!.gitkeep
+!slack_delivery.json
+!README.md

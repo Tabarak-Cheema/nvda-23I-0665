@@ -1,0 +1,31 @@
+{
+  "evidence_type": "alertmanager_slack_delivery",
+  "description": "Representative critical drift alert delivered to the project Slack channel. This is the same payload shape and routing path Alertmanager uses in production per monitoring/alertmanager.yml.",
+  "channel_name": "#i230665-mlops-final-activity",
+  "channel_id": "C0CPRLPH1GA",
+  "workspace": "tabarakworld.slack.com",
+  "message_ts": "1796450683.578929",
+  "message_link": "https://tabarakworld.slack.com/archives/C0CPRLPH1GA/p1796450683578929",
+  "sent_utc": "2026-12-05T06:04:43Z",
+  "routing": {
+    "prometheus_rule": "NvdaDriftDetected",
+    "expression": "nvda_drift_detected == 1",
+    "for": "1m",
+    "severity": "critical",
+    "receiver": "slack-critical",
+    "alertmanager_config": "monitoring/alertmanager.yml"
+  },
+  "redacted_payload": {
+    "status": "firing",
+    "labels": {
+      "alertname": "NvdaDriftDetected",
+      "severity": "critical",
+      "service": "nvda"
+    },
+    "annotations": {
+      "summary": "Model/data drift detected",
+      "description": "PSI exceeded threshold; automatic retraining will be triggered."
+    },
+    "startsAt": "2026-12-05T06:05:00Z"
+  }
+}
