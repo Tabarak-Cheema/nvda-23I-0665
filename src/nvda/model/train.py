@@ -40,19 +40,34 @@ def _load_params(path: Path) -> dict:
 
 
 
-def _wait_for_mlflow(tracking_uri: str, experiment: str, attempts: int = 20,
-                     delay_s: float = 1.5) -> None:
+def _mlflow_log_run(tracking_uri: str, experiment: str, *, model, gb_params: dict,
+                    metrics: dict, trained_through: str, dataset_path, holdout_size: int,
+                    attempts: int = 8, delay_s: float = 1.0) -> str:
+    """Log a training run to MLflow. Returns run_id, or "" if tracking is down."""
     import time
-    mlflow.set_tracking_uri(tracking_uri)
-    last_exc: Exception | None = None
-    for _ in range(attempts):
-        try:
-            mlflow.set_experiment(experiment)
-            return
-        except Exception as e:  # noqa: BLE001 - we want to swallow and retry
-            last_exc = e
-            time.sleep(delay_s)
-    raise RuntimeError(f"MLflow unreachable at {tracking_uri}: {last_exc}")
+    try:
+        mlflow.set_tracking_uri(tracking_uri)
+        for _ in range(attempts):
+            try:
+                mlflow.set_experiment(experiment)
+                break
+            except Exception:  # noqa: BLE001
+                time.sleep(delay_s)
+        else:
+            log.warning("MLflow unreachable at %s; skipping tracking", tracking_uri)
+            return ""
+        with mlflow.start_run() as run:
+            mlflow.log_params({**gb_params, "holdout_size": holdout_size,
+                                "n_features": len(FEATURE_COLUMNS)})
+            mlflow.log_metrics(metrics)
+            mlflow.log_param("trained_through", trained_through)
+            mlflow.log_param("dataset_path", str(dataset_path))
+            mlflow.sklearn.log_model(model, artifact_path="model",
+                                     serialization_format="cloudpickle")
+            return run.info.run_id
+    except Exception as e:  # noqa: BLE001 - tracking is best-effort
+        log.warning("MLflow logging failed (%s); proceeding without tracking", e)
+        return ""
 
 def train(dataset_path: Path, params_path: Path = Path("params.yaml")) -> dict:
     settings = get_settings()
@@ -94,15 +109,13 @@ def train(dataset_path: Path, params_path: Path = Path("params.yaml")) -> dict:
     }
     log.info("Metrics: %s", metrics)
 
-    # MLflow run (retry while mlflow server is coming up on first boot)
-    _wait_for_mlflow(settings.mlflow_tracking_uri, settings.mlflow_experiment)
-    with mlflow.start_run() as run:
-        mlflow.log_params({**gb_params, "holdout_size": holdout_size, "n_features": len(FEATURE_COLUMNS)})
-        mlflow.log_metrics(metrics)
-        mlflow.log_param("trained_through", trained_through)
-        mlflow.log_param("dataset_path", str(dataset_path))
-        mlflow.sklearn.log_model(model, artifact_path="model", serialization_format="cloudpickle")
-        run_id = run.info.run_id
+    # MLflow run (optional — tracking failure must not block promotion)
+    run_id = _mlflow_log_run(
+        settings.mlflow_tracking_uri, settings.mlflow_experiment,
+        model=model, gb_params=gb_params, metrics=metrics,
+        trained_through=trained_through, dataset_path=dataset_path,
+        holdout_size=holdout_size,
+    )
 
     # Quality gate vs incumbent
     registry = Registry(settings.models_path)
