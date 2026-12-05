@@ -1,6 +1,6 @@
 {
   "roll_no": "23I-0665",
-  "repo_url": "https://github.com/Tabarak-Cheema/i230665-mlops-final-activity",
+  "repo_url": "https://github.com/Tabarak-Cheema/nvda-23I-0665",
   "plan_path": "PLAN.md",
   "compose_path": "compose.yaml",
   "test_command": "pytest",

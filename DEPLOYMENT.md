@@ -3,7 +3,7 @@
 Deployment guide for the NVDA Stock Direction Prediction service.
 
 - Student roll number: 23I-0665
-- Repository: https://github.com/Tabarak-Cheema/i230665-mlops-final-activity
+- Repository: https://github.com/Tabarak-Cheema/nvda-23I-0665
 - Stack: FastAPI application orchestrated with Docker Compose, with MLflow, Prometheus, Grafana, and Alertmanager.
 
 This document is written for a reader who has never deployed anything before. Every command is shown explicitly. Follow the parts in order.
@@ -28,8 +28,8 @@ Audience: a student on a Windows laptop with Docker Desktop already installed.
 3. Clone the repository into a working folder and change into it:
 
    ```powershell
-   git clone https://github.com/Tabarak-Cheema/i230665-mlops-final-activity.git
-   cd i230665-mlops-final-activity
+   git clone https://github.com/Tabarak-Cheema/nvda-23I-0665.git
+   cd nvda-23I-0665
    ```
 4. Confirm the NVDA dataset is present. The application expects a CSV at `data/nvda.csv` inside the repository:
 
@@ -161,13 +161,13 @@ GHCR (GitHub Container Registry) is GitHub's built-in Docker image host at `ghcr
 1. The workflow `.github/workflows/ci.yml` builds the app image and pushes `ghcr.io/<owner>/<repo>:latest` on every push to the `main` branch. No manual step is needed after the initial setup.
 2. First-time setup — make the package public so that Render (Part 3) can pull it without a token:
    1. On GitHub, open your profile, then click Packages.
-   2. Click the package named `i230665-mlops-final-activity`.
+   2. Click the package named `nvda-23i-0665`.
    3. Click Package settings on the right.
    4. Scroll to Danger Zone, click Change visibility, pick Public, and confirm.
 3. Pull the image manually from any machine with Docker to confirm it works:
 
    ```powershell
-   docker pull ghcr.io/tabarak-cheema/i230665-mlops-final-activity:latest
+   docker pull ghcr.io/tabarak-cheema/nvda-23i-0665:latest
    ```
 
 ---
@@ -180,14 +180,14 @@ Render.com offers a free Docker-based web service tier that deploys from GHCR or
 
 1. Open https://render.com in a browser.
 2. Click Get Started (or Sign Up) in the top-right.
-3. Choose Sign up with GitHub and authorise Render to access your repositories. When prompted, grant access to the `i230665-mlops-final-activity` repository (you can also grant access to all repositories if you prefer).
+3. Choose Sign up with GitHub and authorise Render to access your repositories. When prompted, grant access to the `nvda-23I-0665` repository (you can also grant access to all repositories if you prefer).
 4. Confirm your email address via the link Render sends you.
 
 ### 3.2 Create the Web Service
 
 1. In the Render dashboard, click the New button in the top-right and choose Web Service.
 2. Select "Build and deploy from a Git repository" and click Next.
-3. Find `i230665-mlops-final-activity` in the list and click Connect.
+3. Find `nvda-23I-0665` in the list and click Connect.
 
 ### 3.3 Configure the service
 

@@ -28,8 +28,8 @@ Named volumes `evidence`, `models`, `mlflow`, `prometheus`, `grafana` and
 ## Quick start
 
 ```bash
-git clone https://github.com/Tabarak-Cheema/i230665-mlops-final-activity.git
-cd i230665-mlops-final-activity
+git clone https://github.com/Tabarak-Cheema/nvda-23I-0665.git
+cd nvda-23I-0665
 # Place the instructor-supplied raw dataset into data/
 cp /path/to/all_stocks_5yr.csv data/all_stocks_5yr.csv
 cp .env.example .env            # edit if replay credentials are supplied
