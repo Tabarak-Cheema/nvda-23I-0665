@@ -2,6 +2,36 @@
 
 > **Live deployment:** https://nvda-i230665.onrender.com (free tier; the service sleeps after 15 min of idle and takes 30-60s to wake on the first request).
 
+## Quick start (zero-config)
+
+```bash
+git clone https://github.com/Tabarak-Cheema/nvda-23I-0665.git
+cd nvda-23I-0665
+make up                    # creates .env + Slack placeholder, builds, starts everything
+```
+
+Wait ~45 seconds for the stack to boot and auto-bootstrap training. Then:
+
+```bash
+curl http://localhost:8000/health
+curl http://localhost:8000/ready        # 200 with model_version after bootstrap
+curl http://localhost:8000/metrics
+```
+
+Open in a browser:
+- http://localhost:3000 — Grafana (admin/admin), NVDA dashboard auto-provisioned
+- http://localhost:5000 — MLflow UI, training runs visible
+- http://localhost:9090 — Prometheus targets page
+
+No Make available? Equivalent manual sequence:
+
+```bash
+cp .env.example .env
+echo "https://hooks.slack.com/services/PLACEHOLDER/PLACEHOLDER/PLACEHOLDER" > monitoring/.slack_webhook
+docker compose up --build -d
+```
+
+
 A containerized machine-learning service that estimates, at the close of each
 NVDA trading session, the probability that the following session will close
 higher. The system is packaged as a subscription-style research API for equity
