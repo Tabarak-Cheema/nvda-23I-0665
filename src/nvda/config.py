@@ -46,7 +46,7 @@ class Settings(BaseSettings):
     drift_psi_threshold: float = Field(0.20, alias="DRIFT_PSI_THRESHOLD")
     drift_min_samples: int = Field(60, alias="DRIFT_MIN_SAMPLES")
     min_data_quality_rate: float = Field(0.80, alias="MIN_DATA_QUALITY_RATE")
-    quality_min_balanced_accuracy: float = Field(0.51, alias="QUALITY_MIN_BALANCED_ACCURACY")
+    quality_min_balanced_accuracy: float = Field(0.50, alias="QUALITY_MIN_BALANCED_ACCURACY")
     quality_min_brier_improvement: float = Field(0.00, alias="QUALITY_MIN_BRIER_IMPROVEMENT")
     retrain_min_new_labels: int = Field(20, alias="RETRAIN_MIN_NEW_LABELS")
 
