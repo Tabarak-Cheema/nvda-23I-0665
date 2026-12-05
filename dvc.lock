@@ -1,0 +1,50 @@
+schema: '2.0'
+stages:
+  train:
+    cmd: python -m nvda.model.train --dataset data/nvda.csv --params params.yaml
+    deps:
+    - path: data/nvda.csv
+      hash: md5
+      md5: 42b763422347afac23e5491c4f9b03a7
+      size: 55415
+      isexec: true
+    - path: params.yaml
+      hash: md5
+      md5: 2a8e4ce98cca6707eb65d9656c6be89a
+      size: 846
+      isexec: true
+    - path: src/nvda
+      hash: md5
+      md5: 1d3a3b70b3993563d9e60cadda1fd586.dir
+      size: 107717
+      nfiles: 48
+    params:
+      params.yaml:
+        features:
+          return_lags:
+          - 1
+          - 2
+          - 3
+          - 5
+          - 10
+          rolling_windows:
+          - 5
+          - 10
+          - 20
+          rsi_window: 14
+        model:
+          family: gradient_boosting
+          gradient_boosting:
+            n_estimators: 200
+            max_depth: 3
+            learning_rate: 0.05
+            subsample: 0.8
+            random_state: 42
+        split:
+          holdout_size: 150
+    outs:
+    - path: evidence/model_manifest.json
+      hash: md5
+      md5: 54e0334fcc6c8c936856554d1a9b7bf0
+      size: 1052
+      isexec: true
