@@ -58,7 +58,7 @@ class MarketAPIClient:
     @retry(
         reraise=True,
         stop=stop_after_attempt(3),
-        wait=wait_exponential_jitter(multiplier=0.5, max=4.0),
+        wait=wait_exponential_jitter(initial=0.5, max=4.0),
         retry=retry_if_exception_type((httpx.TransportError, httpx.TimeoutException)),
     )
     def get_session(self) -> dict[str, Any]:
@@ -68,7 +68,7 @@ class MarketAPIClient:
     @retry(
         reraise=True,
         stop=stop_after_attempt(3),
-        wait=wait_exponential_jitter(multiplier=0.5, max=4.0),
+        wait=wait_exponential_jitter(initial=0.5, max=4.0),
         retry=retry_if_exception_type((httpx.TransportError, httpx.TimeoutException)),
     )
     def get_bars(self, limit: int = 750) -> dict[str, Any]:
